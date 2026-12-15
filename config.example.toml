@@ -1,0 +1,73 @@
+# speaker-video-splitter 設定ファイルサンプル
+# `config.toml` にコピーし、コマンド実行時に `--config config.toml` で指定してください。
+# CLI引数で同じ項目を指定した場合は、CLI引数が優先されます。
+
+[diarization]
+# 使用する pyannote.audio パイプラインモデル
+# pyannote.audio 4.x 推奨: "pyannote/speaker-diarization-community-1"
+# 従来版 (3.x / 4.x 互換): "pyannote/speaker-diarization-3.1"
+model = "pyannote/speaker-diarization-community-1"
+
+# 推論デバイス: "auto" (MPS -> CUDA -> CPU) | "mps" | "cuda" | "cpu"
+device = "auto"
+
+# 話者数が事前に分かっている場合に指定（未指定なら自動推定）
+# num_speakers = 5
+# min_speakers = 2
+# max_speakers = 10
+
+# pyannote 4.x の排他的話者分離（同時発話を単一話者に整理）を使う場合 true
+exclusive = false
+
+[segmentation]
+# 極端に短いノイズ発話（秒）を結合前に除外するしきい値
+min_turn_duration = 0.3
+
+# 同一話者の発話が何秒以内の空白（相槌・短い質問等を含む）であれば1つの発表として結合するか
+max_gap = 30.0
+
+# 独立した発表区間とみなす最小の長さ（秒）。例: 120.0 = 2分未満は司会・質問者等とみなす
+min_duration = 120.0
+
+# 結合された区間全体に対して、その話者が実際に話している割合の最小値 (0.0〜1.0)
+# 他者の発表中に時折相槌を打つだけの話者が誤って発表者扱いされるのを防ぎます
+min_speech_ratio = 0.3
+
+# min_duration 未満の短い区間（司会・質問者等）の扱い:
+#   "exclude"        : 独立動画にせず除外する（メイン区間内の短い割り込みは max_gap 結合で保持）
+#   "absorb-prev"    : 直前のメイン発表区間に吸収する（発表直後の質疑応答を含めたい場合に有効）
+#   "absorb-next"    : 直後のメイン発表区間に吸収する（司会の紹介を含めたい場合に有効）
+#   "absorb-nearest" : 時間的に最も近いメイン発表区間に吸収する
+short_policy = "exclude"
+
+# short_policy が absorb-* のとき、何秒以内の近接短区間まで吸収するか
+absorb_max_gap = 30.0
+
+# 切り出し時の前後マージン（秒）
+margin_before = 2.0
+margin_after = 2.0
+
+# true にすると、マージン追加によって隣接する発表区間同士が重ならないよう中間点でクランプする
+clamp_margin_overlap = false
+
+[cutting]
+# false: 再エンコードなし (-c copy) で高速・無劣化に書き出し
+# true : フレーム精度で再エンコードして書き出し（カット位置のズレ対策）
+reencode = false
+
+# --reencode 時の映像コーデック: "libx264" (高互換) | "h264_videotoolbox" (macOS ハードウェア高速化)
+video_codec = "libx264"
+
+# libx264 使用時の品質 (小さいほど高画質、18〜23推奨) とプリセット
+crf = 18
+preset = "medium"
+
+# h264_videotoolbox 使用時の品質 (1〜100、大きいほど高画質、65推奨)
+videotoolbox_quality = 65
+
+# --reencode 時の音声コーデックとビットレート
+audio_codec = "aac"
+audio_bitrate = "192k"
+
+# 出力拡張子（空文字なら元動画と同じ拡張子を使用。例: ".mp4"）
+output_extension = ""

@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets & local config
+.env
+.env.*
+!.env.example
+config.toml
+
+# Outputs & media files
+output/
+segments.json
+segments.raw.json
+segments.csv
+*segments*.json
+*segments*.csv
+*.raw.json
+*.mp4
+*.m4v
+*.mov
+*.mkv
+*.webm
+*.avi
+*.wav
+*.m4a
+*.mp3
+*.aac
+*.flac
+
+# OS
+.DS_Store
